@@ -1,3 +1,5 @@
+#https://llama-cpp.com/getting-started/#how-to-install-llama-cpp-on-your-mac
+
 source .env
 
 ${SERVER_PATH} \
