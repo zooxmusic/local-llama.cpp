@@ -2,7 +2,7 @@
 #
 # manage-app.zsh - A script to install, update, or remove a systemd service.
 #
-# Usage: sudo ./manage-app.zsh [install|update|uninstall]
+# Usage: sudo ./manage-app.zsh [install|update|uni stall]
 # set the env variables
 source .env
 
@@ -13,6 +13,7 @@ APP_BIN_PATH="/usr/local/bin/${APP_NAME}"
 SERVICE_FILE_PATH="/etc/systemd/system/${SERVICE_NAME}"
 # Directory where your app's source files are located
 SOURCE_DIR="$(cd "$(dirname "$0")" && pwd)"
+SERVICE_NAME="local.llama.Qwen3-30B-A3B-Q4_K_M"
 
 # --- Helper Functions ---
 log() {
@@ -88,8 +89,8 @@ update_app() {
     log "✅ Update complete."
 }
 
-uninstall_app() {
-    log "Starting uninstallation of ${APP_NAME}..."
+remove_app() {
+    log "Starting to remove ${SERVICE_NAME}..."
 
     # 1. Stop and disable the service
     log "Stopping and disabling ${SERVICE_NAME}..."
@@ -98,7 +99,7 @@ uninstall_app() {
     # 2. Remove the service unit file and application binary
     log "Removing service file and application files..."
     rm -f "${SERVICE_FILE_PATH}"
-    rm -f "${APP_BIN_PATH}"
+   # rm -f "${APP_BIN_PATH}"
     # Add any other files or directories to remove here
 
     # 3. Reload the systemd daemon and reset any failed state
@@ -114,14 +115,16 @@ check_root
 
 case "$1" in
     install)
-        install_app
+        install_service
         ;;
     update)
-        update_app
+        update_service
         ;;
-    uninstall|remove)
-        uninstall_app
+    remove|uninstall)
+        remove_service
         ;;
+    start)
+        start_service
     *)
         echo "Usage: $0 {install|update|uninstall}" >&2
         exit 1
