@@ -1,7 +1,10 @@
 # Installation of llama.cpp on your local mmac
 
-> if the foldder .llama does not exist in. your home director which would be ~/
-> if it does not exist this script will create it but you are going to have to 
-> ensure that all of the values in that file are acccurate to your machine
+So this script should do most for you
 
-First check all the values in the server.conf
+I would suggest, just bedcause I've been using this folder structure
+
+for decades and it works but I cna also explain things better but create a
+
+~/Development/os/ folder and then clone this repo, oh yeah you need to clone this to get this duh
+
