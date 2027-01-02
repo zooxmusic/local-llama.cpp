@@ -30,8 +30,8 @@ function main() {
     case "$1" in
         install) reinstallServer ;;
         remove)  removeServer ;;
-        start)   requireAppleSilicon; startServer ;;
-        stop)    requireAppleSilicon; stopServer ;;
+        start)   startServer ;;
+        stop)    stopServer ;;
         status)  serverStatus ;;
         -h|--help) usage ;;
         *) usage >&2; exit 2 ;;
@@ -39,7 +39,6 @@ function main() {
 }
 
 function removeServer() {
-    requireAppleSilicon
     stopServer
     removeAll
 }
@@ -88,9 +87,6 @@ function serviceLoaded() {
     (( result == 0 ))
 }
 
-function requireAppleSilicon() {
-    [[ $(uname -m) == arm64 ]] || die "This installer is for native Apple Silicon only."
-}
 
 function stopService() {
     if serviceLoaded "$1"; then
