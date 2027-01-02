@@ -7,10 +7,10 @@
 	<key>Label</key>
 	<string>local.mabukka.llama.cpp</string>
 	<key>UserName</key>
-	<string>root</string>
+	<string>$USER</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/usr/local/share/llama-current/llama-server</string>
+		<string>/usr/local/share/llama.cpp/llama-server</string>
 		<string>--models-dir</string>
 		<string>$HOME/.llama/models</string>
 		<string>--host</string>
@@ -33,7 +33,7 @@
 	<key>StandardOutPath</key>
 	<string>/usr/local/var/log/local.mabukka.llama.cpp.log</string>
 	<key>StandardErrorPath</key>
-	<string>/usr/local/var/log/local.mabukka.llama.error.log</string>
+	<string>/usr/local/var/log/local.mabukka.llama.cpp.error.log</string>
 	<key>WorkingDirectory</key>
 	<string>$HOME/.llama/working-directory</string>
 </dict>
