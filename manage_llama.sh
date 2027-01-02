@@ -80,9 +80,13 @@ function checkArgs() {
 function serviceLoaded() {
     local result=0
     sudo launchctl print "$service_target" >/dev/null 2>&1 || result=$?
+
     # launchctl returns 113 when the service is absent.
-    (( result == 0 || result == 113 )) || die "Cannot check $service_target (exit $result)."
-    (( result == 0 ))
+    if (( result == 113 )); then
+        return 1
+    fi
+
+    (( result == 0 )) || die "Cannot check $service_target (exit $result)."
 }
 
 function stopServer() {
