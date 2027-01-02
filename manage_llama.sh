@@ -1,15 +1,48 @@
-#!/bin/zsh
+#!/usr/bin/env zsh
 
 set -euo pipefail
+
+
+# Need to see if it is installed first (not sure of the best way but these all would exist
+# /usr/local/share/llama-bXXXXX which would have a symlink pointint to it of
+# /usr/local/share/llama-current/
+
+# /Library/LaunchDaemons/local.mabukka.llama.cpp.plist
+
+# ~/.llama/api-key
+# ~/.llama/models/
+# ~/.llama/server.conf
+# ~/.llama/working-directory
+
+# ~/Development/inference_engine/local-llama.cpp <- this is the source from git that would build the newest version by adding
+
+
+
+# Basic flow
+
+# checkArgs if not one of 
 
 usage() {
     printf 'Usage: %s {install|update|remove|start|stop|status|render} [config-file]\n' "${0##*/}"
 }
 
-
 die() { printf '%s\n' "$*" >&2; exit 1; }
 
-action=${1:-}
+function checkArgs() {
+
+}
+
+function setVariables() {
+    source ./server.conf
+    action=${1:-}
+
+}
+
+function createNeededDir() {
+    mkdir -p "$HOME/.llama"
+
+}
+
 case "$action" in
     -h|--help) usage; exit 0 ;;
     install|update|remove|start|stop|status|render) ;;
@@ -18,7 +51,6 @@ esac
 [[ $# -le 2 ]] || die "Pass at most one configuration file."
 [[ $EUID -ne 0 ]] || die "Run as your regular account. The script prompts for sudo when needed."
 
-mkdir -p "$HOME/.llama"
 
 # Check if a file does NOT exist
 if [[ ! -f "$HOME/.llama/server.conf" ]]; then
@@ -33,22 +65,31 @@ source "$config"
 
 # You may want to change this file name
 
-label=${SERVICE_LABEL:-local.llama.cpp}
-destination="/Library/LaunchDaemons/$label.plist"
-job="system/$label"
+function setVariables() {
+    label=${SERVICE_LABEL:-local.llama.cpp}
+    destination="/Library/LaunchDaemons/$label.plist"
+    job="system/$label"
+    port=${LLAMA_PORT:-9931}
+    host=${LLAMA_HOST:-127.0.0.1}
+    extra_args=()
+    source_dir=${SOURCE_DIR:-"$HOME/Development/inference_engine/llama.cpp"}
+    build_dir=${BUILD_ROOT:-"$source_dir/build"}
+    install_root=/usr/local/share
+    current="$install_root/llama-current"
+    log_dir=${LOG_DIR:-/usr/local/var/log}
+    key_file=${API_KEY_FILE:-"$HOME/.llama/api-key"}
+}
 
-source_dir=${SOURCE_DIR:-"$HOME/Development/inference_engine/llama.cpp"}
-build_dir=${BUILD_ROOT:-"$source_dir/build"}
-install_root=/usr/local/share
-current="$install_root/llama-current"
-log_dir=${LOG_DIR:-/usr/local/var/log}
-key_file=${API_KEY_FILE:-"$HOME/.llama/api-key"}
 
-loaded() { sudo launchctl print "$job" >/dev/null 2>&1; }
-stop() {
+
+
+function loaded() { 
+    sudo launchctl print "$job" >/dev/null 2>&1; 
+}
+function stop() {
     if loaded; then sudo launchctl bootout "$job"; fi
 }
-start() {
+function start() {
     [[ -f $destination ]] || die "Install $label first."
     if ! loaded; then sudo launchctl bootstrap system "$destination"; fi
 }
@@ -77,19 +118,11 @@ fi
 for item in "$key_file" "$log_dir" "$build_dir" "$source_dir"; do
     [[ $item = /* ]] || die "Use an absolute path: $item"
 done
-port=${LLAMA_PORT:-9931}
-host=${LLAMA_HOST:-127.0.0.1}
-extra_args=()
+
 if declare -p LLAMA_ARGS >/dev/null 2>&1; then
     extra_args=("${LLAMA_ARGS[@]}")
 fi
-for arg in "${extra_args[@]}"; do
-    case "$arg" in
-        --api-key|--api-key=*|--api-key-file|--api-key-file=*)
-            die "Set API_KEY_FILE in the config instead of passing an authentication flag."
-            ;;
-    esac
-done
+
 
 build_server() {
     command -v git >/dev/null || die "Install Git first."
@@ -142,7 +175,7 @@ trap 'rm -rf -- "$scratch"' EXIT
 plist="$scratch/$label.plist"
 plutil -create xml1 "$plist"
 plutil -insert Label -string "$label" "$plist"
-plutil -insert UserName -string "$(id -un)" "$plist"
+plutil -insert UserName -string "root" "$plist"
 working_dir="$HOME/.llama/working-directory"
 mkdir -p "$working_dir"
 plutil -insert WorkingDirectory -string "$working_dir" "$plist"
