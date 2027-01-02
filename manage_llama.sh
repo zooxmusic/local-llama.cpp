@@ -6,7 +6,6 @@ script_name=${0:t}
 script_directory=${0:A:h}
 service_label="local.mabukka.llama.cpp"
 service_target="system/$service_label"
-legacy_label="local.llama.cpp"
 daemon_directory="/Library/LaunchDaemons"
 plist_path="$daemon_directory/$service_label.plist"
 plist_template="$script_directory/$service_label.plist"
@@ -80,22 +79,16 @@ function checkArgs() {
 
 function serviceLoaded() {
     local result=0
-    sudo launchctl print "$1" >/dev/null 2>&1 || result=$?
+    sudo launchctl print "$service_target" >/dev/null 2>&1 || result=$?
     # launchctl returns 113 when the service is absent.
-    (( result == 0 || result == 113 )) || die "Cannot check $1 (exit $result)."
+    (( result == 0 || result == 113 )) || die "Cannot check $service_target (exit $result)."
     (( result == 0 ))
 }
 
-
-function stopService() {
-    if serviceLoaded "$1"; then
-        sudo launchctl bootout "$1"
-    fi
-}
-
 function stopServer() {
-    stopService "$service_target"
-    stopService "system/$legacy_label"
+    if serviceLoaded; then
+        sudo launchctl bootout "$service_target"
+    fi
 }
 
 function prepareLogFile() {
@@ -113,7 +106,7 @@ function prepareLogs() {
 }
 
 function loadService() {
-    if ! serviceLoaded "$service_target"; then
+    if ! serviceLoaded; then
         sudo launchctl bootstrap system "$plist_path"
     fi
 }
@@ -142,9 +135,8 @@ function waitForServer() {
 }
 
 function removeAll() {
-    sudo rm -f -- "$plist_path" "$daemon_directory/$legacy_label.plist"
-    # Only the installed binaries and old numbered releases. Leave ~/.llama intact.
-    sudo rm -rf -- "$server_directory" /usr/local/share/llama-current /usr/local/share/llama-b<->(N/)
+    sudo rm -f -- "$plist_path"
+    sudo rm -rf -- "$server_directory"
 }
 
 function generateApiKey() {
