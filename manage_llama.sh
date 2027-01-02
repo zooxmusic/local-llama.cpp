@@ -28,25 +28,24 @@ model_url="https://huggingface.co/bartowski/SmolLM2-135M-Instruct-GGUF/resolve/$
 function main() {
     checkArgs "$@"
     case "$1" in
-        install) reinstallServer ;;
-        remove)  removeServer ;;
-        start)   startServer ;;
-        stop)    stopServer ;;
-        status)  serverStatus ;;
+        remove|install)
+            if [[ $1 == install ]]; then
+                checkPrerequisites
+            fi
+
+            stopServer
+            removeAll
+
+            if [[ $1 == install ]]; then
+                installServer
+            fi
+            ;;
+        start)     startServer ;;
+        stop)      stopServer ;;
+        status)    serverStatus ;;
         -h|--help) usage ;;
-        *) usage >&2; exit 2 ;;
+        *)         usage >&2; exit 2 ;;
     esac
-}
-
-function removeServer() {
-    stopServer
-    removeAll
-}
-
-function reinstallServer() {
-    checkPrerequisites
-    removeServer
-    installServer
 }
 
 function installServer() {
